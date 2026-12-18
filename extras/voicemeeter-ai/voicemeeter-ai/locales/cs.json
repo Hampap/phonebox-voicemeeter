@@ -1,0 +1,17 @@
+{
+  "name": "Voicemeeter AI",
+  "description": "Hodnoty mixu z Voicemeeteru a doporučení lokálního jazykového modelu.",
+  "widgets.mix.name": "Voicemeeter AI",
+  "widgets.mix.desc": "Nastavení kanálů a návrh, co v mixu zkontrolovat.",
+  "ui.waiting": "Čekám na data. Spusť na počítači bridge.py.",
+  "ui.empty": "V nastavení Control Decku přidej a povol přiřazení pro Voicemeeter.",
+  "ui.offline": "Spusť Voicemeeter a zkontroluj cestu k jeho 64bitové Remote DLL v Control Decku.",
+  "ui.thinking": "Model připravuje radu podle aktuálního nastavení.",
+  "ui.modelError": "AI je nedostupná. Na PC zkontroluj Ollamu a stažení modelu.",
+  "ui.agentError": "Převodník nemůže přečíst stav Control Decku.",
+  "ui.stale": "Data vypršela. Zkontroluj převodník a spojení s počítačem.",
+  "ui.live": "Živě",
+  "ui.on": "Zapnuto",
+  "ui.off": "Vypnuto",
+  "ui.unknown": "Nedostupné"
+}

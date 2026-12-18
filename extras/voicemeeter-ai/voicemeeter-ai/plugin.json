@@ -1,0 +1,23 @@
+{
+  "api": 1,
+  "id": "voicemeeter-ai",
+  "name": "Voicemeeter AI",
+  "description": "Mixer bindings from Voicemeeter with advice from a local language model.",
+  "version": "1.0.0",
+  "minPhoneBox": "0.11.5",
+  "author": "Voicemeeter AI contributors",
+  "license": "MIT",
+  "icon": "icon.svg",
+  "reads": { "push": ["voicemeeter-ai.mix"], "state": [] },
+  "locales": ["en", "cs"],
+  "widgets": [{
+    "id": "mix",
+    "name": "Voicemeeter AI",
+    "desc": "Live control settings and a suggestion for checking your mix.",
+    "html": "mix.html",
+    "css": ["mix.css"],
+    "js": ["mix.js"],
+    "w": 6, "h": 4, "minW": 3, "minH": 2,
+    "options": []
+  }]
+}

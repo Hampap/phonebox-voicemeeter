@@ -1,0 +1,17 @@
+{
+  "name": "Voicemeeter AI",
+  "description": "Voicemeeter settings and advice from a local language model.",
+  "widgets.mix.name": "Voicemeeter AI",
+  "widgets.mix.desc": "Mixer settings and a suggestion for what to check.",
+  "ui.waiting": "Waiting for data. Start bridge.py on the computer.",
+  "ui.empty": "Add and enable Voicemeeter control bindings in Control Deck settings.",
+  "ui.offline": "Start Voicemeeter and check its 64-bit Remote DLL path in Control Deck.",
+  "ui.thinking": "The model is reviewing the current settings.",
+  "ui.modelError": "AI unavailable. Check Ollama and the installed model on the computer.",
+  "ui.agentError": "The bridge could not read Control Deck.",
+  "ui.stale": "Data expired. Check the bridge and the connection to the computer.",
+  "ui.live": "Live",
+  "ui.on": "On",
+  "ui.off": "Off",
+  "ui.unknown": "Unavailable"
+}
