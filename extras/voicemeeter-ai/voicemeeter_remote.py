@@ -47,6 +47,7 @@ def load_remote(path):
         lib = ctypes.WinDLL(str(installed))
         signatures = {
             "VBVMR_Login": [], "VBVMR_Logout": [], "VBVMR_IsParametersDirty": [],
+            "VBVMR_SetParameterFloat": [ctypes.c_char_p, ctypes.c_float],
             "VBVMR_GetVoicemeeterType": [ctypes.POINTER(ctypes.c_long)],
             "VBVMR_GetParameterFloat": [ctypes.c_char_p, ctypes.POINTER(ctypes.c_float)],
             "VBVMR_GetParameterStringW": [ctypes.c_char_p, ctypes.POINTER(ctypes.c_wchar)],
@@ -100,6 +101,12 @@ class RemoteMixer:
         return {"group": group, "slot": slot, "label": name or slot,
                 "device": device if device != name else "", "kind": "gain",
                 "value": self.number(prefix + ".Gain"), "mute": self.number(prefix + ".Mute")}
+
+    def restart_engine(self):
+        self.scan()
+        rc = self.lib.VBVMR_SetParameterFloat(b"Command.Restart", 1.0)
+        if rc != 0:
+            raise ScanError("vmReadError", f"Restart Audio Engine selhal ({rc}).")
 
     def scan(self):
         try:

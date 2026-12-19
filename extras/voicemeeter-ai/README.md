@@ -1,32 +1,18 @@
-# Voicemeeter AI pro PhoneBox
+# Ovladač Voicemeeteru pro PhoneBox
 
-Telefon ukazuje vstupy a výstupy běžícího Voicemeeteru, jejich názvy, polohu posuvníků v dB a ztlumení. Převodník sám najde nainstalovanou Remote DLL na Windows a přečte rozložení mixu. Každých pět sekund aktualizuje kanály i jejich názvy. Zobrazení funguje i při vypnuté Ollamě.
+Samostatná stránka **Voicemeeter** na telefonu obsahuje posuvníky hlasitosti, přepínače **Mute** pro každý vstup a výstup a tlačítko **Restart Audio Engine**. Tlačítko na okamžik přeruší zvuk a znovu spustí zvukový engine. Ovladač pracuje lokálně přes Voicemeeter Remote API a PhoneBox. Potřebuješ Python 3, Voicemeeter na Windows a PhoneBox Agent (ověřeno s 0.11.7).
 
-## Aktualizace z verze 1.0
+## Instalace a aktualizace
 
-Ve starém okně převodníku stiskni **Ctrl+C**. Rozbal nový balíček do vlastní složky. V PhoneBoxu aktualizuj plugin vnitřním ZIPem podle kroku 2 níže a znovu jej zapni. Widget už umístěný na stránce můžeš použít dál. Spusť nový převodník podle kroku 3.
+1. Pokud běží starý převodník, ukonči ho v jeho okně pomocí **Ctrl+C**. Rozbal nový distribuční ZIP do složky, kterou ponecháš na PC.
+2. V místním nastavení PhoneBoxu otevři **Systém → Pluginy → Nainstalovat ze souboru .zip…**. Vyber vnitřní soubor **voicemeeter.zip**, potvrď aktualizaci nebo instalaci a zapni **Voicemeeter**. Identifikátor pluginu zůstává stejný kvůli aktualizacím.
+3. Na stejném PC spusť Voicemeeter a dvojklikem **Spustit-Voicemeeter.cmd**. Nech okno otevřené. Po aktivaci pluginu převodník automaticky přidá stránku do **Stránky**. Na telefonu na ni přejeď. Pokud má telefon vlastní výběr stránek, přidej **Voicemeeter** do tohoto výběru v nastavení telefonu v PhoneBoxu.
+4. Najdi například **Výstupy → A2**. Posuvník nastaví gain sběrnice v dB, přepínač u řádku **Mute** přepne její ztlumení. Změnu ověříš přímo v mixéru na PC.
 
-## První spuštění na Windows
+## Jak se stránka vytváří
 
-1. Spusť **Voicemeeter** a **PhoneBox Agent** (verze 0.11.5 nebo novější). Rozbal celý stažený distribuční archiv do složky. Soubor `voicemeeter-ai.zip` uvnitř ponech zabalený.
-2. Na PC otevři nastavení PhoneBoxu, obvykle `http://127.0.0.1:8765`. V **Systém → Pluginy → Nainstalovat ze souboru .zip…** vyber vnitřní `voicemeeter-ai.zip`, potvrď a zapni **Voicemeeter AI**. Ve **Stránky** přidej stejnojmenný widget na aktivní stránku a ulož ji. Na telefonu otevři spárovaný panel (Android 10+ s podporovaným WebView, případně panel v prohlížeči).
-3. Na stejném PC jako Voicemeeter dvakrát klikni na **Spustit-Voicemeeter-AI.cmd**. Potřebuješ Python 3. Okno nech otevřené. Vypíše rozpoznanou edici a seznam vstupů a výstupů. Pokud Voicemeeter spustíš později, převodník připojení sám zopakuje.
-4. Pohni ve Voicemeeteru jedním posuvníkem. Do několika sekund se hodnota stejného kanálu změní na telefonu. Přepínač **Mute** u něj zobrazí stav **Ztlumeno**. Pro ruční ovládání mixu nabízí PhoneBox samostatný widget **Externí mixér** s přiřazeními Control Decku.
+Převodník používá místní port PhoneBoxu (obvykle 8765). Po zapnutí pluginu přidá stránku se živým přehledem. Jakmile rozpozná Standard, Banana nebo Potato, přidá na stránku dva nativní widgety Externí mixér, přiřazení pro gain a mute a místního zástupce pro restart enginu. Využije již existující shodná přiřazení. Aktuální hodnoty a názvy zařízení posílá do PhoneBoxu pod klíčem `voicemeeter-ai.mix` s platností 30 sekund. Při souběžné úpravě nastavení zopakuje zápis nad aktuální verzí.
 
-## Co sken zobrazuje
+Stránka, přiřazení a zástupce zůstanou v nastavení PhoneBoxu i po vypnutí pluginu. Pro úplné odebrání ukonči převodník, odeber stránku a plugin, nově vytvořená přiřazení v Control Decku a zástupce **Restart Audio Engine**. Převodník nemění výchozí stránku ani seznam stránek vybraných pro jednotlivé telefony.
 
-- **Vstupy** jsou jednotlivé kanály mixéru včetně virtuálních vstupů VAIO, AUX a VAIO3 podle edice.
-- **Výstupy** jsou výstupní sběrnice mixéru. Standard má A a B, Banana má A1–A3 a B1–B2, Potato má A1–A5 a B1–B3.
-- U fyzického kanálu převodník přečte také přiřazené zařízení, pokud jeho název ovladač poskytne. Zobrazí vlastní název kanálu, název zařízení nebo označení pozice. Součástí rozložení jsou i dosud nepřiřazené kanály.
-
-## Volitelné AI rady
-
-Spusť Ollamu pro Windows a jednou v PowerShellu stáhni lokální model příkazem `ollama pull qwen2.5:3b`. Převodník si během používání sám vyžádá radu v češtině. Když model není dostupný, widget dál zobrazuje údaje z mixéru.
-
-## Další nastavení
-
-Příkazy můžeš zadat v PowerShellu otevřeném v rozbalené složce. `py -3 bridge.py --port 8767` použije jiný port PhoneBoxu. Parametr `--language en` zapne angličtinu pro AI. Pro nestandardní instalaci lze zadat `--dll "D:\Audio\Voicemeeter\VoicemeeterRemote64.dll"`. Použij DLL odpovídající bitové šířce Pythonu. K původnímu čtení ručně vybraných ovladačů se přepneš pomocí `--control-deck`. Mimo Windows se používá režim Control Deck.
-
-## Co se přenáší
-
-Převodník čte místní Voicemeeter Remote API. Názvy kanálů, názvy přiřazených zařízení, pozice, hodnoty a stav ztlumení předá lokálnímu modelu v Ollamě na `127.0.0.1:11434`, pokud je dostupný. Tyto údaje a radu publikuje pod klíčem `voicemeeter-ai.mix` ve svém místním PhoneBoxu s platností 30 sekund. PhoneBox je uloží do své mezipaměti a zpřístupní spárovaným panelům. Převodník nenahrává zvuk, nemění mix a nezapisuje do nastavení Control Decku.
+Pro vlastní port lze v rozbalené složce spustit `py -3 bridge.py --port 8767`. Volba `--dll` přijímá cestu k nainstalované knihovně Voicemeeter Remote odpovídající bitové šířce Pythonu. Nativní ovladače PhoneBoxu používají 64bitovou DLL. Při potížích ověř cestu v **Control Deck → Volitelné audio integrace**. Volba `--control-deck` ponechává čtení uživatelských přiřazení bez skenování a automatického přidání ovladačů.

@@ -1,9 +1,9 @@
 (function () {
   const panel = window.phonebox;
   const live = document.getElementById('live');
-  const advice = document.getElementById('advice');
+  const notice = document.getElementById('notice');
   const channels = document.getElementById('channels');
-  const messages = ['empty', 'offline', 'thinking', 'modelError', 'agentError',
+  const messages = ['empty', 'offline', 'agentError',
     'vmMissing', 'vmLibrary', 'vmStopped', 'vmReadError', 'vmUnknown'];
   let latest;
   let expiry;
@@ -14,19 +14,18 @@
     live.textContent = '';
     const data = latest && latest.data;
     if (!data || !Array.isArray(data.rows)) {
-      advice.textContent = panel.t('waiting');
+      notice.textContent = panel.t('waiting');
       return;
     }
     const remaining = latest.at + 30000 - Date.now();
     if (!Number.isFinite(remaining) || remaining <= 0) {
-      advice.textContent = panel.t('stale');
+      notice.textContent = panel.t('stale');
       return;
     }
     expiry = setTimeout(render, Math.min(30000, remaining));
     const hasReading = data.rows.some(row => row && Number.isFinite(row.value));
     if (hasReading) live.textContent = [data.edition, panel.t('live')].filter(Boolean).join(' · ');
-    advice.textContent = data.status === 'ready' && typeof data.advice === 'string'
-      ? data.advice : panel.t(messages.includes(data.status) ? data.status : 'waiting');
+    notice.textContent = hasReading ? '' : panel.t(messages.includes(data.status) ? data.status : 'waiting');
     const rows = data.rows.slice(0, 64).filter(row => row && typeof row.label === 'string');
     for (const group of ['input', 'output', 'legacy']) {
       const members = rows.filter(row => (row.group || 'legacy') === group);

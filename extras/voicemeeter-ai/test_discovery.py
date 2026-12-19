@@ -4,6 +4,7 @@ import ctypes
 import unittest
 from unittest.mock import Mock, patch
 
+from panel_page import provision
 from voicemeeter_remote import RemoteMixer, ScanError
 
 
@@ -14,7 +15,7 @@ class MixerTests(unittest.TestCase):
                        b"Bus[0].Device.name": "Sluchátka"}
         self.api = Mock(spec=["VBVMR_Login", "VBVMR_Logout", "VBVMR_IsParametersDirty",
                               "VBVMR_GetVoicemeeterType", "VBVMR_GetParameterStringW",
-                              "VBVMR_GetParameterFloat"])
+                              "VBVMR_GetParameterFloat", "VBVMR_SetParameterFloat"])
         self.api.VBVMR_Login.return_value = 0
         self.api.VBVMR_IsParametersDirty.return_value = 0
         self.api.VBVMR_GetVoicemeeterType.side_effect = self.get_type
@@ -72,6 +73,28 @@ class MixerTests(unittest.TestCase):
         self.api.VBVMR_IsParametersDirty.return_value = 1
         self.kind = 3
         self.assertEqual(self.mixer.scan()[0], "Potato")
+
+    def test_restart_is_explicit(self):
+        self.mixer.scan()
+        self.api.VBVMR_SetParameterFloat.assert_not_called()
+        self.api.VBVMR_SetParameterFloat.return_value = 0
+        self.mixer.restart_engine()
+        self.api.VBVMR_SetParameterFloat.assert_called_once_with(b"Command.Restart", 1.0)
+
+    def test_page_keeps_existing_controls_and_reuses_its_own_layout(self):
+        import copy
+        cfg = {"pages": [{"id": "voicemeeter", "widgets": []}], "shortcuts": [],
+               "controls": {"actions": [{"id": "my-mute", "kind": "mixer-mute", "target": "Bus[0].Mute",
+                                         "enabled": False}]}}
+        _, rows = self.mixer.scan()
+        page = provision(cfg, rows, "/vb/VoicemeeterRemote64.dll")
+        self.assertEqual(page, "voicemeeter-2")
+        self.assertEqual(len(cfg["controls"]["actions"]), 20)
+        self.assertFalse(cfg["controls"]["actions"][0]["enabled"])
+        before = copy.deepcopy(cfg)
+        provision(cfg, rows, "/vb/VoicemeeterRemote64.dll")
+        self.assertEqual(before, cfg)
+        self.assertIn("--restart-engine", cfg["shortcuts"][0]["args"])
 
     def test_unknown_edition_reports_error_and_logs_out(self):
         self.kind = 99
