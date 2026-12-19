@@ -1,0 +1,23 @@
+{
+  "name": "Voicemeeter",
+  "description": "Mixer inputs, outputs, gain and mute.",
+  "widgets.mix.name": "Voicemeeter",
+  "widgets.mix.desc": "Mixer inputs, outputs, gain and mute.",
+  "ui.waiting": "Run Spustit-Voicemeeter.cmd on the computer.",
+  "ui.empty": "Add and enable Voicemeeter control bindings in Control Deck settings.",
+  "ui.offline": "No readings available. Check that the mixer is running.",
+  "ui.agentError": "The bridge could not read Control Deck.",
+  "ui.stale": "Data expired. Check the bridge and the connection to the computer.",
+  "ui.live": "Live",
+  "ui.on": "On",
+  "ui.off": "Off",
+  "ui.unknown": "Unavailable",
+  "ui.vmMissing": "Voicemeeter could not be found. Check that it is installed on the computer.",
+  "ui.vmLibrary": "The Voicemeeter library could not be loaded. See the bridge window on the computer.",
+  "ui.vmStopped": "Start Voicemeeter on the computer. Its channels will appear automatically.",
+  "ui.vmReadError": "Reconnecting to Voicemeeter.",
+  "ui.vmUnknown": "This Voicemeeter edition could not be identified.",
+  "ui.inputs": "Inputs",
+  "ui.outputs": "Outputs",
+  "ui.muted": "Muted"
+}

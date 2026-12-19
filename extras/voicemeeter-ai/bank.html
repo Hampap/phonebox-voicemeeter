@@ -1,0 +1,55 @@
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}body{background:#142124;color:#f0f7f6;font:14px system-ui;display:flex;flex-direction:column;padding:6px}h2{font-size:14px;margin:0 0 4px}main{display:flex;flex:1;min-height:0;gap:4px;overflow:auto;align-items:stretch}section{flex:1 0 58px;min-height:160px;display:flex;flex-direction:column;align-items:center;gap:3px;background:#203236;border-radius:8px;padding:4px}button,select{background:#294547;color:#edfaf6;border:1px solid #577371;border-radius:5px;min-height:26px}button[aria-pressed=true]{background:#854725}output{font-variant-numeric:tabular-nums;font-size:12px}input{width:26px;height:100%;min-height:40px;writing-mode:vertical-lr;direction:rtl;-webkit-appearance:slider-vertical;accent-color:#7edac0}label{flex:1;min-height:44px;display:flex}strong{font-size:13px}select{max-width:52px;font:16px system-ui}button:disabled,input:disabled{opacity:.45}
+</style>
+<h2></h2><main></main>
+<script>
+const bank = __BANK__;
+const icons = ['◇','🎧','🎙️','🔊','🎵','🎮','💬','📺','🎸','🥁','🎹','📻'];
+document.querySelector('h2').textContent = bank.group === 'output' ? 'Výstupy' : 'Vstupy';
+function elem(tag,parent,text) {
+  const e=document.createElement(tag);parent.appendChild(e);if(text)e.textContent=text;return e;
+}
+const strips=bank.channels.map(c=>{
+  const box=elem('section',document.querySelector('main'));
+  const reset=elem('button',box,'0 dB');
+  reset.setAttribute('aria-label',c.slot+' · Obnovit 0 dB');
+  const db=elem('output',box);
+  const input=elem('input',elem('label',box));
+  input.type='range';input.min=-60;input.max=12;input.step=1;
+  input.setAttribute('aria-label',c.slot+' · Hlasitost');
+  const name=elem('strong',box,c.slot);name.title=c.label;
+  const icon=elem('select',box);
+  icon.setAttribute('aria-label',c.slot+' · Ikona');
+  icons.forEach((v,i)=>{const o=elem('option',icon,v);o.value=i});
+  const mute=elem('button',box,'Mute');
+  mute.setAttribute('aria-label',c.slot+' · Mute');
+  let dragging=false,muted=false;
+  function show(v){db.textContent=v+' dB'}
+  input.onpointerdown=()=>{dragging=true};
+  input.onpointerup=input.onpointercancel=input.onblur=()=>{dragging=false};
+  input.oninput=()=>show(input.value);
+  input.onchange=()=>phonebox.run(c.gain,Number(input.value));
+  reset.onclick=()=>{input.value=0;show(0);phonebox.run(c.gain,0)};
+  mute.onclick=()=>{muted=!muted;mute.setAttribute('aria-pressed',String(muted));phonebox.run(c.mute,Number(muted))};
+  icon.onchange=()=>phonebox.run(c.icon,Number(icon.value));
+  return (rows,items)=>{
+    const row=rows.find(r=>r.group===bank.group && r.slot===c.slot);
+    const valid=row && Number.isFinite(row.value);
+    reset.disabled=input.disabled=!valid;
+    mute.disabled=!row || !Number.isFinite(row.mute);
+    if(!dragging){if(valid){input.value=row.value;show(row.value)}else db.textContent='—'}
+    muted=Boolean(row && row.mute);mute.setAttribute('aria-pressed',String(muted));
+    const choice=items[c.key];if(choice && choice.data!=null)icon.value=choice.data;
+  };
+});
+let timer;
+function update(payload){
+ const items=payload && (payload.items || payload) || {};
+ const mix=items['voicemeeter-ai.mix'];
+ const remaining=mix ? mix.at+30000-Date.now() : 0;
+ const rows=remaining>0 && mix.data && Array.isArray(mix.data.rows)?mix.data.rows:[];
+ strips.forEach(paint=>paint(rows,items));clearTimeout(timer);
+ if(remaining>0)timer=setTimeout(()=>update(payload),Math.min(remaining,30000));
+}
+update({});phonebox.on('push',update);
+</script>

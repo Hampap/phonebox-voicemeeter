@@ -1,0 +1,23 @@
+{
+  "name": "Voicemeeter",
+  "description": "Vstupy a výstupy mixéru, jejich hlasitost a ztlumení.",
+  "widgets.mix.name": "Voicemeeter",
+  "widgets.mix.desc": "Vstupy a výstupy mixéru, jejich hlasitost a ztlumení.",
+  "ui.waiting": "Na počítači spusť Spustit-Voicemeeter.cmd.",
+  "ui.empty": "V nastavení Control Decku přidej a povol přiřazení pro Voicemeeter.",
+  "ui.offline": "Mixér neposkytuje žádné hodnoty. Zkontroluj, že je spuštěný.",
+  "ui.agentError": "Převodník nemůže přečíst stav Control Decku.",
+  "ui.stale": "Data vypršela. Zkontroluj převodník a spojení s počítačem.",
+  "ui.live": "Živě",
+  "ui.on": "Zapnuto",
+  "ui.off": "Vypnuto",
+  "ui.unknown": "Nedostupné",
+  "ui.vmMissing": "V počítači se nepodařilo najít instalaci Voicemeeteru. Zkontroluj, že je nainstalovaný.",
+  "ui.vmLibrary": "Knihovnu Voicemeeteru se nepodařilo načíst. Podrobnosti jsou v okně na PC.",
+  "ui.vmStopped": "Spusť na počítači Voicemeeter. Kanály se pak načtou automaticky.",
+  "ui.vmReadError": "Spojení s Voicemeeterem se obnovuje.",
+  "ui.vmUnknown": "Tuto edici Voicemeeteru se nepodařilo rozpoznat.",
+  "ui.inputs": "Vstupy",
+  "ui.outputs": "Výstupy",
+  "ui.muted": "Ztlumeno"
+}
