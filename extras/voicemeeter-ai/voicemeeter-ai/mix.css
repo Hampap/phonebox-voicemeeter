@@ -9,4 +9,7 @@ h1 { margin: 0; font-size: 1.05em; }
 dl { margin: 0; }
 .row { border-top: 1px solid #3b4e48; padding: .3em 0; }
 dt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-dd { margin: 0; color: #b6f0cb; font-variant-numeric: tabular-nums; }
+dd { text-align: end; margin: 0; color: #b6f0cb; font-variant-numeric: tabular-nums; }
+h2 { margin: .85em 0 .25em; font-size: .95em; color: #bed4c9; }
+.row small { display: block; font-size: .8em; color: #c1cfc7; }
+.row dd small { color: #efc895; }

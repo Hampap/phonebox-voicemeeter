@@ -1,11 +1,11 @@
 {
   "name": "Voicemeeter AI",
-  "description": "Voicemeeter settings and advice from a local language model.",
+  "description": "Discovered Voicemeeter inputs and outputs with advice from a local model.",
   "widgets.mix.name": "Voicemeeter AI",
   "widgets.mix.desc": "Mixer settings and a suggestion for what to check.",
-  "ui.waiting": "Waiting for data. Start bridge.py on the computer.",
+  "ui.waiting": "Run Spustit-Voicemeeter-AI.cmd on the computer.",
   "ui.empty": "Add and enable Voicemeeter control bindings in Control Deck settings.",
-  "ui.offline": "Start Voicemeeter and check its 64-bit Remote DLL path in Control Deck.",
+  "ui.offline": "No readings available. Check that the mixer is running.",
   "ui.thinking": "The model is reviewing the current settings.",
   "ui.modelError": "AI unavailable. Check Ollama and the installed model on the computer.",
   "ui.agentError": "The bridge could not read Control Deck.",
@@ -13,5 +13,13 @@
   "ui.live": "Live",
   "ui.on": "On",
   "ui.off": "Off",
-  "ui.unknown": "Unavailable"
+  "ui.unknown": "Unavailable",
+  "ui.vmMissing": "Voicemeeter could not be found. Check that it is installed on the computer.",
+  "ui.vmLibrary": "The Voicemeeter library could not be loaded. See the bridge window on the computer.",
+  "ui.vmStopped": "Start Voicemeeter on the computer. Its channels will appear automatically.",
+  "ui.vmReadError": "Reconnecting to Voicemeeter.",
+  "ui.vmUnknown": "This Voicemeeter edition could not be identified.",
+  "ui.inputs": "Inputs",
+  "ui.outputs": "Outputs",
+  "ui.muted": "Muted"
 }

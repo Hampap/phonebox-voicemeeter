@@ -4,9 +4,12 @@ import argparse
 import http.client
 import json
 import math
+import os
 import queue
 import threading
 import time
+
+from voicemeeter_remote import RemoteMixer, ScanError
 
 KEY = "voicemeeter-ai.mix"
 MODEL = "qwen2.5:3b"
@@ -66,7 +69,8 @@ def generate_advice(rows, language):
         "Give one concrete, short suggestion based only on the supplied controls. "
         "Quote a control name and its actual value. Gain means fader position in dB, "
         "not a signal meter. A toggle is named by the user; 1 means on, 0 off. "
-        "Null means unavailable. Do not invent clipping, a route, or a cause you cannot see. "
+        "For scanned channels, group is input or output, slot identifies the strip or bus, "
+        "and mute=1 means muted. Null means unavailable. Never infer routing or clipping from gain. "
         "Suggest one check the user can make. No markdown. Respond in "
         + ("Czech." if language == "cs" else "English.")
     )
@@ -122,38 +126,75 @@ class Advice:
         return "thinking", ""
 
 
-def run(port, language):
+STATUS_TEXT = {
+    "empty": "V Control Decku nejsou povolená žádná přiřazení.",
+    "offline": "Hodnoty mixu zatím nejsou dostupné.",
+    "thinking": "Mix je připojený. Čekám na radu od Ollamy.",
+    "modelError": "Kanály jsou dostupné. Pro radu spusť Ollamu a stáhni model qwen2.5:3b.",
+    "ready": "Rada je připravená.",
+}
+
+
+def run(port, language, use_deck=False, dll=None):
     advisor = Advice(language)
-    print(f"PhoneBox 127.0.0.1:{port} | Ollama {MODEL} | Ctrl+C pro ukončení", flush=True)
-    last_report = None
-    while True:
-        try:
-            rows = mixer_rows(request(port, "/api/controls/state"))
-        except NETWORK_ERRORS as exc:
-            status, advice, rows = "agentError", "", []
-            details = str(exc)
-        else:
-            status, advice = advisor.status(rows, time.monotonic())
-            details = status
-        try:
-            request(port, f"/api/push/{KEY}?ttl=30",
-                    {"status": status, "advice": advice, "rows": rows})
-        except NETWORK_ERRORS as exc:
-            details = f"PhoneBox na portu {port}: {exc}"
-        if details != last_report:
-            print(details, flush=True)
-            last_report = details
-        time.sleep(POLL_SECONDS)
+    scanner = RemoteMixer(dll) if os.name == "nt" and not use_deck else None
+    print(f"PhoneBox 127.0.0.1:{port} | Ctrl+C pro ukončení", flush=True)
+    if scanner:
+        print("Hledám vstupy a výstupy v běžícím Voicemeeteru…", flush=True)
+    last_report = last_inventory = None
+    try:
+        while True:
+            edition, rows, advice = "", [], ""
+            try:
+                if scanner:
+                    edition, rows = scanner.scan()
+                else:
+                    rows = mixer_rows(request(port, "/api/controls/state"))
+                status, advice = advisor.status(rows, time.monotonic())
+                details = STATUS_TEXT[status]
+            except ScanError as exc:
+                status, details = exc.status, str(exc)
+            except NETWORK_ERRORS as exc:
+                status, details = "agentError", str(exc)
+
+            if edition:
+                inventory = [(r["group"], r["slot"], r["label"], r["device"]) for r in rows]
+                if (edition, inventory) != last_inventory:
+                    print(f"Voicemeeter {edition}", flush=True)
+                    for group, title in (("input", "Vstupy"), ("output", "Výstupy")):
+                        names = [slot if name == slot else f"{slot} ({name})"
+                                 for direction, slot, name, device in inventory if direction == group]
+                        print(f"{title} ({len(names)}): " + ", ".join(names), flush=True)
+                    last_inventory = edition, inventory
+            else:
+                last_inventory = None
+            try:
+                request(port, f"/api/push/{KEY}?ttl=30",
+                        {"edition": edition, "status": status, "advice": advice, "rows": rows})
+            except NETWORK_ERRORS as exc:
+                details = f"Spusť PhoneBox Agent a ověř port {port}. {exc}"
+            if details != last_report:
+                print(details, flush=True)
+                last_report = details
+            time.sleep(POLL_SECONDS)
+    finally:
+        if scanner:
+            scanner.close()
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="Local PhoneBox port (default 8765)")
     parser.add_argument("--language", choices=["cs", "en"], default="cs", help="Language of AI advice")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--control-deck", action="store_true", help="Use manually configured PhoneBox bindings")
+    mode.add_argument("--dll", help="Optional installed Voicemeeter Remote DLL path on Windows")
     args = parser.parse_args()
+    if args.dll and os.name != "nt":
+        parser.error("--dll requires Windows")
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
     try:
-        run(args.port, args.language)
+        run(args.port, args.language, args.control_deck, args.dll)
     except KeyboardInterrupt:
         pass

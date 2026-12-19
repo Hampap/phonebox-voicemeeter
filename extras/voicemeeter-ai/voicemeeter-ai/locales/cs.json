@@ -1,11 +1,11 @@
 {
   "name": "Voicemeeter AI",
-  "description": "Hodnoty mixu z Voicemeeteru a doporučení lokálního jazykového modelu.",
+  "description": "Vstupy a výstupy automaticky načtené z Voicemeeteru s radou lokálního modelu.",
   "widgets.mix.name": "Voicemeeter AI",
   "widgets.mix.desc": "Nastavení kanálů a návrh, co v mixu zkontrolovat.",
-  "ui.waiting": "Čekám na data. Spusť na počítači bridge.py.",
+  "ui.waiting": "Na počítači spusť Spustit-Voicemeeter-AI.cmd.",
   "ui.empty": "V nastavení Control Decku přidej a povol přiřazení pro Voicemeeter.",
-  "ui.offline": "Spusť Voicemeeter a zkontroluj cestu k jeho 64bitové Remote DLL v Control Decku.",
+  "ui.offline": "Mixér neposkytuje žádné hodnoty. Zkontroluj, že je spuštěný.",
   "ui.thinking": "Model připravuje radu podle aktuálního nastavení.",
   "ui.modelError": "AI je nedostupná. Na PC zkontroluj Ollamu a stažení modelu.",
   "ui.agentError": "Převodník nemůže přečíst stav Control Decku.",
@@ -13,5 +13,13 @@
   "ui.live": "Živě",
   "ui.on": "Zapnuto",
   "ui.off": "Vypnuto",
-  "ui.unknown": "Nedostupné"
+  "ui.unknown": "Nedostupné",
+  "ui.vmMissing": "V počítači se nepodařilo najít instalaci Voicemeeteru. Zkontroluj, že je nainstalovaný.",
+  "ui.vmLibrary": "Knihovnu Voicemeeteru se nepodařilo načíst. Podrobnosti jsou v okně na PC.",
+  "ui.vmStopped": "Spusť na počítači Voicemeeter. Kanály se pak načtou automaticky.",
+  "ui.vmReadError": "Spojení s Voicemeeterem se obnovuje.",
+  "ui.vmUnknown": "Tuto edici Voicemeeteru se nepodařilo rozpoznat.",
+  "ui.inputs": "Vstupy",
+  "ui.outputs": "Výstupy",
+  "ui.muted": "Ztlumeno"
 }
