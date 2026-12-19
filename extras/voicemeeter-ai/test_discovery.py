@@ -94,7 +94,7 @@ class MixerTests(unittest.TestCase):
         before = copy.deepcopy(cfg)
         provision(cfg, rows, "/vb/VoicemeeterRemote64.dll")
         self.assertEqual(before, cfg)
-        self.assertIn("--restart-engine", cfg["shortcuts"][0]["args"])
+        self.assertIn("--restart-engine", next(s["args"] for s in cfg["shortcuts"] if s["id"] == "vm-restart-audio"))
 
     def test_unknown_edition_reports_error_and_logs_out(self):
         self.kind = 99

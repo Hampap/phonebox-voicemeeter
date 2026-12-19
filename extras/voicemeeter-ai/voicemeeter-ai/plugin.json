@@ -3,7 +3,7 @@
   "id": "voicemeeter-ai",
   "name": "Voicemeeter",
   "description": "Live input strips and output buses from your Windows mixer.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "minPhoneBox": "0.11.5",
   "author": "Voicemeeter AI contributors",
   "license": "MIT",

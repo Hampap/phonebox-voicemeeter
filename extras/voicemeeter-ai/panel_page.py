@@ -1,5 +1,6 @@
 """Install the Voicemeeter page through PhoneBox's local, versioned settings API."""
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -24,7 +25,7 @@ def widget(id_, kind, box, portrait, **options):
                 upright=dict(x=ux, y=uy, w=uw, h=uh))
 
 
-def provision(config, rows, dll):
+def provision(config, rows, dll, port=8765):
     pages = config["pages"]
     page = next((p for p in pages if any(w.get("id") == "vm-monitor" and w.get("type") == TYPE
                                          for w in p.get("widgets", []))), None)
@@ -43,14 +44,19 @@ def provision(config, rows, dll):
     if not controls.get("mixerLibrary"):
         controls["mixerLibrary"] = str(Path(dll).with_name("VoicemeeterRemote64.dll"))
     widgets = page["widgets"]
+    shortcuts = config.setdefault("shortcuts", [])
     for group, prefix, title, x, y in (("output", "Bus", "Výstupy", 0, 0), ("input", "Strip", "Vstupy", 6, 4)):
         wid = "vm-" + group
-        existing = next((w for w in widgets if w["id"] == wid and w["type"] == "external-mixer"), None)
+        existing = next((w for w in widgets if w["id"] == wid and w["type"] in ("external-mixer", "html")), None)
         previous_ids = existing.get("options", {}).get("ids", []) if existing else []
         ids = []
+        bank = []
+        old_keys = existing.get("options", {}).get("vmKeys", {}) if existing else {}
+        keys = {}
         channels = [r for r in rows if r.get("group") == group]
         for index, row in enumerate(channels):
             name = row["slot"] if row["label"] == row["slot"] else f'{row["slot"]} · {row["label"]}'
+            channel = dict(slot=row["slot"], label=name, key=f"vm-icon.{group}.{row['slot'].replace(' ', '-')}")
             for param, kind, label in (("Gain", "mixer", name), ("Mute", "mixer-mute", name + " · Mute")):
                 target = f"{prefix}[{index}].{param}"
                 action = next((a for a in actions if a.get("kind") == kind and a.get("target") == target), None)
@@ -64,12 +70,28 @@ def provision(config, rows, dll):
                 elif action["id"] in previous_ids and action["id"].startswith(f"vm-{group}-{index}-{param.lower()}"):
                     action["label"] = label
                 ids.append(action["id"])
-        if existing:
-            existing.setdefault("options", {})["ids"] = ids
-        elif ids:
-            widgets.append(widget(wid, "external-mixer", (x, 0, 6, 4), (0, y, 6, 4), title=title, ids=ids))
+            for op, target, lo, hi in (("gain", ids[-2], -60, 12), ("mute", ids[-1], 0, 1),
+                                       ("icon", channel["key"], 0, 11)):
+                token = f"vm-bank-{group}-{index}-{op}"
+                key = next((sc for sc in shortcuts if sc["id"] == old_keys.get(token)), None)
+                if key is None:
+                    key = {"id": free_id(token, {sc["id"] for sc in shortcuts})}
+                    shortcuts.append(key)
+                args = subprocess.list2cmdline([str(Path(__file__).with_name("bridge.py").resolve()),
+                                                "--port", str(port), "--bank", op, target, "{value}"])
+                key.update(label=f"{name} · {op}", cmd=sys.executable, args=args,
+                           value={"min": lo, "max": hi, "step": 1})
+                channel[op] = keys[token] = key["id"]
+            bank.append(channel)
+        if bank:
+            data = json.dumps({"group": group, "channels": bank}, ensure_ascii=True).replace("<", r"\u003c")
+            html = Path(__file__).with_name("bank.html").read_text(encoding="utf-8").replace("__BANK__", data)
+            options = dict(html=html, ids=ids, vmKeys=keys)
+            if existing:
+                existing.update(type="html", options=options)
+            else:
+                widgets.append(widget(wid, "html", (x, 0, 6, 4), (0, y, 6, 4), **options))
 
-    shortcuts = config.setdefault("shortcuts", [])
     reset = next((w for w in widgets if w["id"] == "vm-restart" and w["type"] == "button"), None)
     shortcut = next((s for s in shortcuts if reset and s["id"] == reset.get("options", {}).get("id")), None)
     args = subprocess.list2cmdline([str(Path(__file__).with_name("bridge.py").resolve()),

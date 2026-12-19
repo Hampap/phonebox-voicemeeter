@@ -69,7 +69,7 @@ def install_page(port, rows, dll):
     if not version or not config.get("plugins", {}).get(PLUGIN, {}).get("enabled"):
         return False
     before = json.dumps(config, sort_keys=True)
-    provision(config, rows, dll)
+    provision(config, rows, dll, port)
     if json.dumps(config, sort_keys=True) != before:
         request(port, "/api/settings", config, method="PUT", version=version)
     return True
@@ -134,6 +134,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--port", type=int, default=8765, help="Local PhoneBox port (default 8765)")
     parser.add_argument("--restart-engine", action="store_true", help="Restart the running Voicemeeter audio engine once")
+    parser.add_argument("--bank", nargs=3, metavar=("CONTROL", "TARGET", "VALUE"))
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--control-deck", action="store_true", help="Use manually configured PhoneBox bindings")
     mode.add_argument("--dll", help="Optional installed Voicemeeter Remote DLL path on Windows")
@@ -143,7 +144,20 @@ if __name__ == "__main__":
     if not 1 <= args.port <= 65535:
         parser.error("--port must be between 1 and 65535")
     try:
-        if args.restart_engine:
+        if args.bank:
+            from urllib.parse import quote
+            op, target, raw = args.bank
+            value = int(raw)
+            if op == "icon" and target.startswith("vm-icon.") and 0 <= value <= 11:
+                request(args.port, "/api/push/" + quote(target, safe=""), value)
+            elif (op == "gain" and -60 <= value <= 12) or (op == "mute" and value in (0, 1)):
+                reply = request(args.port, "/api/controls/command/action?id=" + quote(target, safe="")
+                                + "&value=" + str(value), method="POST")
+                if not reply.get("ok"):
+                    sys.exit(reply.get("error") or "Ovládání není dostupné.")
+            else:
+                parser.error("Neplatná hodnota ovladače")
+        elif args.restart_engine:
             if os.name != "nt":
                 parser.error("--restart-engine requires Windows")
             mixer = RemoteMixer(args.dll)
